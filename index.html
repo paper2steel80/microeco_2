@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미시경제학 확인 퀴즈</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --paper: #f5f0e8;
+    --paper-dark: #ede6d6;
+    --gold: #c8922a;
+    --gold-light: #e8b84b;
+    --red: #b83232;
+    --green: #2a7a4a;
+    --blue: #2a4a8a;
+    --muted: #7a6e5e;
+    --border: #c8b89a;
+    --shadow: rgba(26,18,8,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(200,184,154,0.3) 32px),
+      repeating-linear-gradient(90deg, transparent, transparent 31px, rgba(200,184,154,0.1) 32px);
+    pointer-events: none; z-index: 0;
+  }
+
+  .page-wrap {
+    position: relative; z-index: 1;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 48px 24px 32px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 40px;
+    position: relative;
+  }
+  header::before, header::after {
+    content: '◆';
+    position: absolute;
+    bottom: -12px;
+    color: var(--gold);
+    font-size: 14px;
+    background: var(--paper);
+    padding: 0 8px;
+  }
+  header::before { left: 50%; transform: translateX(-50%); }
+  header::after { display: none; }
+
+  .header-label {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  header p {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    background: var(--paper-dark);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    height: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: var(--gold);
+    width: 0%; transition: width 0.5s ease;
+  }
+  .progress-label {
+    font-size: 12px; color: var(--muted);
+    text-align: right; margin-bottom: 32px;
+  }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--gold);
+    box-shadow: 4px 4px 0 var(--border);
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    position: relative;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .question-card.hidden { display: none; }
+  .question-card.fade-in { animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-meta {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .q-type-badge {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 3px 10px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+  }
+  .badge-ox   { color: var(--blue); }
+  .badge-mc   { color: var(--gold); }
+  .badge-sa   { color: var(--green); }
+  .q-number {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 12px; color: var(--muted);
+    margin-left: auto;
+  }
+
+  .q-text {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 17px; font-weight: 600;
+    line-height: 1.8; color: var(--ink);
+    margin-bottom: 24px;
+  }
+
+  /* ── OX BUTTONS ── */
+  .ox-group { display: flex; gap: 16px; }
+  .ox-btn {
+    flex: 1; padding: 18px;
+    font-size: 28px; font-weight: 700;
+    background: var(--paper-dark);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Noto Serif KR', serif;
+  }
+  .ox-btn:hover:not(:disabled) {
+    background: var(--gold); color: #fff;
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow);
+  }
+  .ox-btn:disabled { cursor: default; }
+
+  /* ── MC OPTIONS ── */
+  .mc-options { display: flex; flex-direction: column; gap: 10px; }
+  .mc-option {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 18px;
+    background: var(--paper-dark);
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14.5px; line-height: 1.6;
+    color: var(--ink);
+  }
+  .mc-option:hover:not(:disabled) {
+    background: #fffbf0;
+    border-color: var(--gold);
+    transform: translateX(4px);
+  }
+  .mc-option:disabled { cursor: default; }
+  .mc-label {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    color: var(--muted);
+    background: #fff;
+  }
+
+  /* ── SHORT ANSWER ── */
+  .sa-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .sa-input {
+    width: 100%; padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 3px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    background: var(--paper-dark);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .sa-input:focus { border-color: var(--gold); background: #fff; }
+  .sa-btn {
+    align-self: flex-end;
+    padding: 10px 28px;
+    background: var(--gold);
+    color: #fff;
+    border: none; border-radius: 3px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+  .sa-btn:hover { background: #a87820; transform: translateY(-1px); }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    margin-top: 20px;
+    padding: 20px 24px;
+    border-radius: 3px;
+    border-left: 4px solid;
+    display: none;
+    animation: slideDown 0.3s ease;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .feedback.correct {
+    background: #f0faf4;
+    border-color: var(--green);
+    display: block;
+  }
+  .feedback.wrong {
+    background: #fdf4f4;
+    border-color: var(--red);
+    display: block;
+  }
+
+  .feedback-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .feedback-icon { font-size: 20px; }
+  .feedback-title {
+    font-weight: 700; font-size: 14px;
+  }
+  .correct .feedback-title { color: var(--green); }
+  .wrong .feedback-title   { color: var(--red); }
+
+  .feedback-answer {
+    font-size: 14px; line-height: 1.8;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .feedback-answer strong { color: var(--gold); }
+
+  .hint-box {
+    background: #fff8e8;
+    border: 1px dashed var(--gold-light);
+    border-radius: 3px;
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+  .hint-label {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 6px;
+  }
+  .hint-text {
+    font-size: 13px; line-height: 1.7;
+    color: #6b5a2e;
+  }
+  .ref-box {
+    background: #f0f4ff;
+    border: 1px dashed #8aa0d4;
+    border-radius: 3px;
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+  .ref-label {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 6px;
+  }
+  .ref-text {
+    font-size: 13px; line-height: 1.7;
+    color: #2a3a6a;
+  }
+
+  /* State classes applied on answer buttons */
+  .mc-option.correct-ans { background: #e8f5ee; border-color: var(--green); }
+  .mc-option.correct-ans .mc-label { background: var(--green); color: #fff; border-color: var(--green); }
+  .mc-option.wrong-ans   { background: #fae8e8; border-color: var(--red); }
+  .mc-option.wrong-ans .mc-label   { background: var(--red);   color: #fff; border-color: var(--red);   }
+  .ox-btn.correct-ans { background: var(--green); color: #fff; border-color: var(--green); }
+  .ox-btn.wrong-ans   { background: var(--red);   color: #fff; border-color: var(--red);   }
+
+  /* ── SCORE PANEL ── */
+  #score-panel {
+    display: none;
+    text-align: center;
+    padding: 48px 32px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--gold);
+    box-shadow: 4px 4px 0 var(--border);
+    animation: fadeIn 0.5s ease;
+  }
+  .score-big {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 72px; font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .score-denom { font-size: 28px; color: var(--muted); }
+  .score-msg {
+    font-size: 18px; margin: 16px 0 8px;
+    font-family: 'Noto Serif KR', serif;
+    color: var(--ink);
+  }
+  .score-sub { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+  .retry-btn {
+    padding: 14px 40px;
+    background: var(--gold); color: #fff;
+    border: none; border-radius: 3px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+  .retry-btn:hover { background: #a87820; transform: translateY(-2px); }
+
+  /* ── NAV ── */
+  .q-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 24px;
+  }
+  .nav-btn {
+    padding: 10px 24px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    background: var(--paper-dark);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; color: var(--ink);
+    transition: all 0.15s;
+  }
+  .nav-btn:hover:not(:disabled) {
+    background: var(--ink); color: var(--paper);
+    border-color: var(--ink);
+  }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+  .nav-btn.primary {
+    background: var(--gold); color: #fff;
+    border-color: var(--gold);
+  }
+  .nav-btn.primary:hover { background: #a87820; }
+
+  /* ── DOTS ── */
+  .dot-nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--paper-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .dot:hover { border-color: var(--gold); color: var(--gold); }
+  .dot.answered-c { background: var(--green); border-color: var(--green); color: #fff; }
+  .dot.answered-w { background: var(--red);   border-color: var(--red);   color: #fff; }
+  .dot.current    { border-color: var(--gold); font-weight: 700; color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .question-card { padding: 24px 20px; }
+    .q-text { font-size: 15px; }
+    .mc-option { font-size: 13.5px; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header>
+    <div class="header-label">미시경제학 2강</div>
+    <h1>경제학자처럼 생각하기<br>확인 퀴즈</h1>
+    <p>총 10문항 &nbsp;·&nbsp; OX형 · 사지선다 · 단답형</p>
+  </header>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 / 10 완료</div>
+
+  <!-- QUESTION CARDS will be rendered here by JS -->
+  <div id="quiz-area"></div>
+
+  <!-- SCORE PANEL -->
+  <div id="score-panel">
+    <div class="score-big" id="scoreNum">0<span class="score-denom">/10</span></div>
+    <div class="score-msg" id="scoreMsg">결과</div>
+    <div class="score-sub" id="scoreSub"></div>
+    <button class="retry-btn" onclick="restartQuiz()">다시 풀기</button>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1, type: 'ox',
+    text: '생산가능곡선(PPF) 내부에 위치한 점은 현재의 자원과 기술로 달성 불가능한 생산 조합이다.',
+    answer: false,
+    explanation: '정답은 <strong>X (거짓)</strong>입니다. PPF 내부의 점은 달성은 가능하지만 <strong>비효율적인</strong> 상태를 나타냅니다. 자원을 완전히 활용하지 못하는 경우(예: 실업, 설비 유휴)입니다.',
+    hint: 'PPF 위·내부·외부의 점이 각각 무엇을 의미하는지 구분해 봅시다.',
+    ref: 'PPF 외부의 점이 현재 자원으로 실현 불가능한 조합이며, 내부의 점은 "비효율적이지만 달성 가능"한 수준입니다. (슬라이드 10~13 참고)'
+  },
+  {
+    id: 2, type: 'ox',
+    text: '"정부가 통화량을 증가시키면 물가가 상승한다"는 문장은 규범적(normative) 진술에 해당한다.',
+    answer: false,
+    explanation: '정답은 <strong>X (거짓)</strong>입니다. 이 문장은 <strong>실증적(positive) 진술</strong>입니다. 인과관계를 설명하는 진술로, 데이터와 증거로 검증·반박할 수 있습니다.',
+    hint: '규범적 진술에는 보통 "~해야 한다", "~이 필요하다"와 같은 가치판단이 포함됩니다.',
+    ref: '실증적 진술 = 세상이 어떠한가 (검증 가능) / 규범적 진술 = 세상이 어떠해야 하는가 (가치판단 포함). (슬라이드 18~20 참고)'
+  },
+  {
+    id: 3, type: 'ox',
+    text: '순환흐름모형에서 생산요소 시장의 판매자는 가계, 구매자는 기업이다.',
+    answer: true,
+    explanation: '정답은 <strong>O (참)</strong>입니다. 가계는 노동·토지·자본 등 생산요소를 소유하고 <strong>판매</strong>하며, 기업은 이를 <strong>구매</strong>하여 생산에 활용합니다.',
+    hint: '재화·서비스 시장과 생산요소 시장에서 가계와 기업의 역할이 서로 반대로 바뀝니다.',
+    ref: '재화·서비스 시장: 기업=판매자, 가계=구매자 / 생산요소 시장: 가계=판매자, 기업=구매자. (슬라이드 7~8 참고)'
+  },
+  {
+    id: 4, type: 'mc',
+    text: '생산가능곡선(PPF)이 원점에서 바깥쪽으로 볼록한(bowed-out) 형태를 갖는 주된 이유는?',
+    options: [
+      '모든 자원이 두 재화 생산에 동일하게 적합하기 때문이다',
+      '자원의 특화로 인해 한 재화를 더 많이 생산할수록 기회비용이 증가하기 때문이다',
+      '기술이 고정되어 있어 생산량이 항상 일정하기 때문이다',
+      '두 재화의 가격이 서로 동일하기 때문이다'
+    ],
+    answer: 1,
+    explanation: '정답은 <strong>②번</strong>입니다. 자원은 특화되어 있어 모든 재화에 동등하게 적합하지 않습니다. 한 재화를 점점 더 많이 생산할수록 비효율적인 자원을 투입해야 하므로 기회비용이 증가합니다.',
+    hint: '자원마다 특기가 다릅니다. 자동차 조립에 능숙한 노동자와 컴퓨터 프로그래밍에 능숙한 노동자를 비교해 보세요.',
+    ref: '기회비용이 증가하는 이유 = "자원의 특화(resource specialization)". PPF가 직선이 아닌 이유이기도 합니다. (슬라이드 14 참고)'
+  },
+  {
+    id: 5, type: 'mc',
+    text: '다음 중 미시경제학(microeconomics)의 연구 주제로 가장 적합한 것은?',
+    options: [
+      '전국적인 실업률의 변동 원인 분석',
+      '인플레이션이 경제성장에 미치는 영향',
+      '최저임금 인상이 편의점 업계 고용에 미치는 영향',
+      '정부의 재정정책이 국민소득에 미치는 효과'
+    ],
+    answer: 2,
+    explanation: '정답은 <strong>③번</strong>입니다. 미시경제학은 개별 시장·기업·가계 수준의 의사결정을 연구합니다. ①②④는 경제 전체를 다루는 거시경제학의 주제입니다.',
+    hint: '"Micro(작은)"는 개별·특정, "Macro(큰)"는 경제 전체를 다룬다는 것을 기억하세요.',
+    ref: '미시: 개별 가계/기업/특정 시장 / 거시: 인플레이션, 실업률, GDP 등 경제 전체 현상. (슬라이드 16 참고)'
+  },
+  {
+    id: 6, type: 'mc',
+    text: '다음 네 가지 진술 중 규범적(normative) 진술만으로 올바르게 짝지어진 것은?\n\nㄱ. 정부는 화폐를 덜 발행해야 한다.\nㄴ. 최저임금이 오르면 일부 청년 고용이 감소한다.\nㄷ. 경제를 활성화하기 위해 감세가 필요하다.\nㄹ. 부리토 가격이 오르면 영화 스트리밍 수요가 증가할 것이다.',
+    options: [
+      'ㄴ, ㄹ',
+      'ㄱ, ㄴ',
+      'ㄱ, ㄷ',
+      'ㄷ, ㄹ'
+    ],
+    answer: 2,
+    explanation: '정답은 <strong>③번 (ㄱ, ㄷ)</strong>입니다. ㄱ("해야 한다")과 ㄷ("필요하다")은 가치판단을 포함하는 규범적 진술입니다. ㄴ과 ㄹ은 인과관계를 설명하는 실증적 진술입니다.',
+    hint: '"~해야 한다", "~이 필요하다" 같은 당위 표현을 찾으면 규범적 진술입니다.',
+    ref: '실증적: 사실 기술·인과관계 설명 (검증 가능) / 규범적: 당위·가치판단 포함. (슬라이드 18~20 참고)'
+  },
+  {
+    id: 7, type: 'mc',
+    text: '기술 발전이 특정 산업에서 이루어졌을 때, 생산가능곡선(PPF)은 어떻게 변화하는가?',
+    options: [
+      'PPF가 원점 방향으로 이동(안쪽 이동)한다',
+      'PPF의 기울기는 변하지만 위치는 그대로다',
+      'PPF가 전혀 변하지 않는다',
+      'PPF가 바깥쪽으로 이동하여 더 많은 생산이 가능해진다'
+    ],
+    answer: 3,
+    explanation: '정답은 <strong>④번</strong>입니다. 기술 발전은 같은 자원으로 더 많은 산출물을 생산할 수 있게 하므로 PPF가 <strong>바깥쪽으로 이동</strong>합니다. 이것이 경제성장(economic growth)입니다.',
+    hint: '기술 발전, 인구 증가, 자본 축적 → PPF 이동 방향은?',
+    ref: 'PPF 이동 = 경제성장. 기술 발전·자원 증가는 바깥쪽 이동, 전쟁·자연재해는 안쪽 이동. (슬라이드 15 참고)'
+  },
+  {
+    id: 8, type: 'short',
+    text: '경제학자들이 수행하는 두 가지 역할 중, 세상이 "어떠해야 하는지"를 제안하는 역할을 무엇이라 부르는가?',
+    keywords: ['정책', '자문', '정책자문', '정책 자문', 'policy', '어드바이저'],
+    answer: '정책 자문가 (Policy Advisor)',
+    explanation: '정답은 <strong>정책 자문가(Policy Advisor)</strong>입니다. 과학자로서는 실증적 진술로 현상을 설명하고, 정책 자문가로서는 규범적 진술을 포함하여 정책을 제안합니다.',
+    hint: '경제학자의 두 모자: 하나는 "과학자", 다른 하나는 "________"입니다.',
+    ref: '과학자(scientist): 세상이 어떻게 작동하는가를 설명 / 정책 자문가(policy advisor): 세상을 더 나은 방향으로 개선하는 정책 제안. (슬라이드 4, 17~18 참고)'
+  },
+  {
+    id: 9, type: 'short',
+    text: '한 나라가 비행기와 대두만 생산한다고 가정하자. 비행기 생산을 0대에서 20대로 늘릴 때 대두 생산량이 5,000톤에서 4,000톤으로 줄어든다면, 비행기 20대를 생산하는 기회비용은 얼마인가?',
+    keywords: ['1000', '천', '1,000', '대두 1000', '대두1000', '1000톤'],
+    answer: '대두 1,000톤',
+    explanation: '정답은 <strong>대두 1,000톤</strong>입니다. 기회비용은 어떤 선택을 위해 포기한 것의 가치입니다. 5,000 − 4,000 = 1,000톤의 대두를 포기해야 합니다.',
+    hint: '기회비용 = 포기한 것의 가치. 대두가 얼마나 줄었나요?',
+    ref: '기회비용(opportunity cost): 한 선택을 위해 포기한 차선의 가치. PPF에서 한 재화를 더 생산하면 다른 재화를 얼마나 포기하는지로 측정합니다. (슬라이드 9~13 참고)'
+  },
+  {
+    id: 10, type: 'short',
+    text: '경찰관이 많은 도시일수록 범죄가 많다는 그래프에서, 실제로는 "범죄가 많아서 경찰을 더 고용했음"에도 "경찰이 범죄를 유발한다"고 잘못 결론 내리는 오류를 무엇이라 하는가?',
+    keywords: ['역인과', '역인과관계', 'reverse', '방향', '인과', '반대'],
+    answer: '역인과관계 (Reverse Causality)',
+    explanation: '정답은 <strong>역인과관계(Reverse Causality)</strong>입니다. 인과관계의 방향을 반대로 잘못 해석하는 오류입니다. 그래프만으로는 인과 방향을 판단할 수 없으며 이론적 근거와 추가 분석이 필요합니다.',
+    hint: '상관관계가 있어도 "A → B"인지 "B → A"인지는 그래프만으로 알 수 없습니다.',
+    ref: '상관관계 ≠ 인과관계. 인과관계의 함정 두 가지: ① 생략된 변수(omitted variable) ② 역인과관계(reverse causality). (슬라이드 42~44 참고)'
+  }
+];
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null); // null | 'correct' | 'wrong'
+let done = false;
+
+function renderAll() {
+  const area = document.getElementById('quiz-area');
+  area.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card' + (i === current ? ' fade-in' : ' hidden');
+    card.id = 'card-' + i;
+    card.innerHTML = buildCard(q, i);
+    area.appendChild(card);
+  });
+  renderDots();
+  updateProgress();
+}
+
+function buildCard(q, i) {
+  const typeName = q.type === 'ox' ? 'OX형' : q.type === 'mc' ? '사지선다' : '단답형';
+  const badgeClass = q.type === 'ox' ? 'badge-ox' : q.type === 'mc' ? 'badge-mc' : 'badge-sa';
+  const answered = answers[i] !== null;
+
+  let controls = '';
+  if (q.type === 'ox') {
+    controls = `<div class="ox-group">
+      <button class="ox-btn" onclick="submitOX(${i}, true)" ${answered?'disabled':''} id="ox-t-${i}">O</button>
+      <button class="ox-btn" onclick="submitOX(${i}, false)" ${answered?'disabled':''} id="ox-f-${i}">X</button>
+    </div>`;
+  } else if (q.type === 'mc') {
+    const opts = q.options.map((opt, j) => {
+      const label = ['①','②','③','④'][j];
+      return `<button class="mc-option" onclick="submitMC(${i},${j})" ${answered?'disabled':''} id="mc-${i}-${j}">
+        <span class="mc-label">${label}</span><span>${opt}</span>
+      </button>`;
+    }).join('');
+    controls = `<div class="mc-options">${opts}</div>`;
+  } else {
+    controls = `<div class="sa-wrap">
+      <input class="sa-input" id="sa-input-${i}" type="text" placeholder="답을 입력하세요..." ${answered?'disabled':''} onkeydown="if(event.key==='Enter')submitSA(${i})">
+      <button class="sa-btn" onclick="submitSA(${i})" ${answered?'disabled':''}>제출</button>
+    </div>`;
+  }
+
+  const feedbackHtml = answered ? buildFeedback(q, i) : '';
+
+  return `
+    <div class="q-meta">
+      <span class="q-type-badge ${badgeClass}">${typeName}</span>
+      <span class="q-number">문제 ${i+1} / ${QUESTIONS.length}</span>
+    </div>
+    <div class="q-text">${q.text.replace(/\n/g,'<br>')}</div>
+    ${controls}
+    <div class="feedback ${answers[i] === 'correct' ? 'correct' : answers[i] === 'wrong' ? 'wrong' : ''}" id="fb-${i}">${feedbackHtml}</div>
+    <div class="q-nav">
+      <button class="nav-btn" onclick="goTo(${i-1})" ${i===0?'disabled':''}>← 이전</button>
+      <div class="dot-nav" id="dots"></div>
+      <button class="nav-btn ${i===QUESTIONS.length-1?'primary':''}" onclick="${i===QUESTIONS.length-1?'showScore()':'goTo('+(i+1)+')'}">${i===QUESTIONS.length-1?'결과 보기':'다음 →'}</button>
+    </div>`;
+}
+
+function buildFeedback(q, i) {
+  const isCorrect = answers[i] === 'correct';
+  const icon = isCorrect ? '🎉' : '📌';
+  const title = isCorrect ? '정답입니다!' : '아쉽네요!';
+  return `
+    <div class="feedback-header">
+      <span class="feedback-icon">${icon}</span>
+      <span class="feedback-title">${title}</span>
+    </div>
+    <div class="feedback-answer">${q.explanation}</div>
+    ${!isCorrect ? `
+    <div class="hint-box">
+      <div class="hint-label">💡 힌트</div>
+      <div class="hint-text">${q.hint}</div>
+    </div>
+    <div class="ref-box">
+      <div class="ref-label">📖 참고</div>
+      <div class="ref-text">${q.ref}</div>
+    </div>` : `
+    <div class="ref-box">
+      <div class="ref-label">📖 보충 설명</div>
+      <div class="ref-text">${q.ref}</div>
+    </div>`}`;
+}
+
+function submitOX(i, val) {
+  const correct = QUESTIONS[i].answer === val;
+  answers[i] = correct ? 'correct' : 'wrong';
+  // Style buttons
+  const tBtn = document.getElementById('ox-t-'+i);
+  const fBtn = document.getElementById('ox-f-'+i);
+  tBtn.disabled = fBtn.disabled = true;
+  if (val === true)  tBtn.classList.add(correct?'correct-ans':'wrong-ans');
+  if (val === false) fBtn.classList.add(correct?'correct-ans':'wrong-ans');
+  // Show correct if wrong
+  if (!correct) {
+    const correctBtn = QUESTIONS[i].answer ? tBtn : fBtn;
+    correctBtn.classList.add('correct-ans');
+  }
+  showFeedback(i);
+  renderDots(); updateProgress();
+}
+
+function submitMC(i, j) {
+  const correct = QUESTIONS[i].answer === j;
+  answers[i] = correct ? 'correct' : 'wrong';
+  for (let k = 0; k < 4; k++) {
+    const btn = document.getElementById('mc-'+i+'-'+k);
+    if (!btn) continue;
+    btn.disabled = true;
+    if (k === j) btn.classList.add(correct ? 'correct-ans' : 'wrong-ans');
+    if (!correct && k === QUESTIONS[i].answer) btn.classList.add('correct-ans');
+  }
+  showFeedback(i);
+  renderDots(); updateProgress();
+}
+
+function submitSA(i) {
+  const input = document.getElementById('sa-input-'+i);
+  const val = input.value.trim().toLowerCase();
+  if (!val) return;
+  const keywords = QUESTIONS[i].keywords;
+  const correct = keywords.some(kw => val.includes(kw.toLowerCase()));
+  answers[i] = correct ? 'correct' : 'wrong';
+  input.disabled = true;
+  document.querySelector('#card-'+i+' .sa-btn').disabled = true;
+  showFeedback(i);
+  renderDots(); updateProgress();
+}
+
+function showFeedback(i) {
+  const fb = document.getElementById('fb-'+i);
+  const q = QUESTIONS[i];
+  fb.innerHTML = buildFeedback(q, i);
+  fb.className = 'feedback ' + (answers[i] === 'correct' ? 'correct' : 'wrong');
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= QUESTIONS.length) return;
+  document.getElementById('card-'+current).classList.add('hidden');
+  document.getElementById('card-'+current).classList.remove('fade-in');
+  current = idx;
+  const card = document.getElementById('card-'+current);
+  card.classList.remove('hidden');
+  card.classList.add('fade-in');
+  renderDots();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function renderDots() {
+  document.querySelectorAll('.dot-nav').forEach(nav => {
+    nav.innerHTML = QUESTIONS.map((_, i) => {
+      let cls = 'dot';
+      if (i === current) cls += ' current';
+      if (answers[i] === 'correct') cls += ' answered-c';
+      else if (answers[i] === 'wrong') cls += ' answered-w';
+      return `<div class="${cls}" onclick="goTo(${i})">${i+1}</div>`;
+    }).join('');
+  });
+}
+
+function updateProgress() {
+  const n = answers.filter(a => a !== null).length;
+  document.getElementById('progressFill').style.width = (n/QUESTIONS.length*100)+'%';
+  document.getElementById('progressLabel').textContent = n + ' / ' + QUESTIONS.length + ' 완료';
+}
+
+function showScore() {
+  const allDone = answers.every(a => a !== null);
+  if (!allDone) {
+    if (!confirm('아직 답하지 않은 문제가 있습니다. 그래도 결과를 볼까요?')) return;
+  }
+  document.getElementById('quiz-area').style.display = 'none';
+  const panel = document.getElementById('score-panel');
+  panel.style.display = 'block';
+  const correct = answers.filter(a => a === 'correct').length;
+  document.getElementById('scoreNum').innerHTML = correct + '<span class="score-denom">/10</span>';
+  const msgs = [
+    [0,4,'조금 더 공부가 필요해요 😅','슬라이드를 다시 한번 복습해 보세요.'],
+    [5,7,'잘 하고 있어요! 🙂','핵심 개념을 거의 이해했네요. 틀린 문제를 다시 확인해 보세요.'],
+    [8,9,'훌륭합니다! 👏','경제학적 사고가 많이 익숙해졌군요!'],
+    [10,10,'완벽해요! 🏆','모든 개념을 완벽히 이해했습니다. 경제학자 같은 사고를 갖췄어요!']
+  ];
+  const [,,msg,sub] = msgs.find(([lo,hi])=>correct>=lo&&correct<=hi);
+  document.getElementById('scoreMsg').textContent = msg;
+  document.getElementById('scoreSub').textContent = sub;
+}
+
+function restartQuiz() {
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  document.getElementById('score-panel').style.display = 'none';
+  document.getElementById('quiz-area').style.display = '';
+  renderAll();
+  goTo(0);
+}
+
+// Init
+renderAll();
+</script>
+</body>
+</html>
